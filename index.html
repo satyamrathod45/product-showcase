@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sarang Product Showcase</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background-color: #fff;
+      color: #111;
+      overflow-x: hidden;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* --- Navbar --- */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 60px;
+      z-index: 1000;
+      transition: all 0.4s ease;
+      background: transparent;
+    }
+
+    nav.scrolled {
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(8px);
+      padding: 15px 50px;
+    }
+
+    .logo {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: white;
+      letter-spacing: 1px;
+      z-index: 1001;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 40px;
+    }
+
+    .nav-links a {
+      color: white;
+      font-weight: 500;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: white;
+      transition: width 0.3s;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    /* --- Hamburger Menu --- */
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 26px;
+      height: 20px;
+      cursor: pointer;
+      z-index: 1001;
+    }
+
+    .menu-toggle span {
+      display: block;
+      height: 3px;
+      background: white;
+      border-radius: 2px;
+      transition: all 0.4s ease;
+    }
+
+    .menu-toggle.active span:nth-child(1) {
+      transform: rotate(45deg) translateY(8px);
+    }
+
+    .menu-toggle.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .menu-toggle.active span:nth-child(3) {
+      transform: rotate(-45deg) translateY(-8px);
+    }
+
+    /* --- Mobile Menu Overlay --- */
+    .mobile-menu {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 0;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.95);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: height 0.5s ease;
+      z-index: 1000;
+    }
+
+    .mobile-menu.active {
+      height: 100vh;
+    }
+
+    .mobile-menu a {
+      color: white;
+      font-size: 1.8rem;
+      margin: 20px 0;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: slideIn 0.6s forwards;
+    }
+
+    .mobile-menu.active a:nth-child(1) { animation-delay: 0.2s; }
+    .mobile-menu.active a:nth-child(2) { animation-delay: 0.4s; }
+    .mobile-menu.active a:nth-child(3) { animation-delay: 0.6s; }
+
+    @keyframes slideIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* --- Hero Section --- */
+    .hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      color: white;
+      overflow: hidden;
+    }
+
+    .hero video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+      filter: brightness(0.4);
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      letter-spacing: 1px;
+      animation: fadeInDown 1s ease;
+    }
+
+    .hero p {
+      max-width: 600px;
+      font-size: 1.1rem;
+      margin-bottom: 25px;
+      color: #ccc;
+      animation: fadeInUp 1s ease;
+    }
+
+    .cta-btn {
+      background: white;
+      color: black;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 30px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+      animation: fadeInUp 1.3s ease;
+    }
+
+    .cta-btn:hover {
+      background: #ddd;
+      transform: scale(1.05);
+    }
+
+    /* --- Product Section --- */
+    #product {
+      background: #f8f8f8;
+      padding: 100px 20px;
+      margin-top: 80px;
+      text-align: center;
+    }
+
+    #product h2 {
+      font-size: 2rem;
+      margin-bottom: 40px;
+      color: #111;
+    }
+
+    .card-container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 40px;
+    }
+
+    .card {
+      width: 350px;
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      transform: translateY(50px);
+      opacity: 0;
+      transition: transform 0.8s ease, opacity 0.8s ease;
+    }
+
+    .card.visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .card-image img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .card-info {
+      padding: 15px;
+    }
+
+    .card-info h3 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: #111;
+    }
+
+    .card-info p {
+      color: #555;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 15px;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .info-btn {
+      background: #000;
+      color: white;
+    }
+
+    .visit-btn {
+      background: #444;
+      color: white;
+    }
+
+    .btn:hover {
+      opacity: 0.85;
+      transform: scale(1.05);
+    }
+
+    /* --- Popup Modal --- */
+    .iframe-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .iframe-content {
+      position: relative;
+      width: 90%;
+      max-width: 800px;
+      background: #000;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .iframe-content iframe {
+      width: 100%;
+      height: 450px;
+      border: none;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 25px;
+      color: white;
+      cursor: pointer;
+      background: rgba(0,0,0,0.5);
+      border-radius: 50%;
+      padding: 5px 10px;
+      transition: 0.3s;
+    }
+
+    .close-btn:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    footer {
+      background: #000;
+      color: white;
+      text-align: center;
+      padding: 30px 10px;
+      margin-top: 60px;
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 900px) {
+      .nav-links {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: flex;
+      }
+
+      .card {
+        width: 90%;
+      }
+
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+
+      .hero p {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav id="navbar">
+    <div class="logo">Sarang</div>
+    <div class="nav-links">
+      <a href="#">Home</a>
+      <a href="#product">Products</a>
+    </div>
+    <div class="menu-toggle" id="menuToggle">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#">Home</a>
+    <a href="#product">Products</a>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <video autoplay muted loop playsinline>
+      <source src="https://cdn.pixabay.com/video/2020/04/01/34727-403432526_large.mp4" type="video/mp4" />
+    </video>
+    <h1>Discover Innovation with Sarang</h1>
+    <p>There are coders, and then there’s Sarang Landage—master of HTML, CSS, JS, React, and Node, turning websites into experiences.</p>
+    <button class="cta-btn" onclick="document.querySelector('#product').scrollIntoView({behavior:'smooth'})">Explore Now</button>
+  </section>
+
+  <!-- Products -->
+  <section id="product">
+    <h2>Our Featured Products</h2>
+    <div class="card-container" id="cardContainer"></div>
+  </section>
+
+  <!-- Modal -->
+  <div class="iframe-modal" id="iframeModal">
+    <div class="iframe-content">
+      <span class="close-btn" id="closeModal">&times;</span>
+      <iframe src="" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer><p>© 2025 Sarang. All rights reserved.</p></footer>
+
+  <script>
+    const products = [
+      {
+        name: "iPhone 17 Pro Max",
+        img: "https://cdn.thewirecutter.com/wp-content/media/2025/09/BG-IPHONE-2048px_IPHONE-17-PRO-MAX_BACK.jpg",
+        info: "Experience power, beauty, and performance redefined with Apple’s latest innovation.",
+        visit: "https://www.apple.com/",
+        frameUrl: "https://www.youtube.com/embed/_-AS5DtDeqs"
+      },
+      {
+        name: "MacBook Air M4",
+        img: "https://m.media-amazon.com/images/I/71pKJ+Mjd8L._SX569_.jpg",
+        info: "Ultra-thin, ultra-powerful. The new M4 chip brings incredible speed and efficiency.",
+        visit: "https://www.apple.com/macbook-air/",
+        frameUrl: "https://www.youtube.com/embed/aWu-LKHqC3w"
+      },
+      {
+        name: "PlayStation 5 Pro",
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSIyfdhY3KlO1f8wkZj_K2qkWMpirDMZ_qTs4CT_EW-G4poj17_gUViSbfgldI0VfF62A",
+        info: "Redefine your gaming experience with the most advanced PlayStation ever.",
+        visit: "https://www.playstation.com/",
+        frameUrl: "https://www.youtube.com/embed/RkC0l4iekYo"
+      },
+      {
+        name: "Samsung Galaxy S24 Ultra",
+        img: "https://s7d1.scene7.com/is/image/dmqualcommprod/galaxy-s24ultra-titaniumgray-device-spen-front?$QC_Responsive$&fmt=png-alpha",
+        info: "Next-gen smartphone with powerful AI and cutting-edge camera capabilities.",
+        visit: "https://www.samsung.com/in/smartphones/galaxy-s24-ultra/",
+        frameUrl: "https://www.youtube.com/embed/Akcz1p7nbco"
+      },
+      {
+        name: "Tesla Model 3",
+        img: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/2019_Tesla_Model_3_Performance_AWD_Front.jpg/500px-2019_Tesla_Model_3_Performance_AWD_Front.jpg",
+        info: "The future of electric driving—speed, safety, and sustainability in one sleek package.",
+        visit: "https://www.tesla.com/model3",
+        frameUrl: "https://www.youtube.com/embed/tw4jkyfY4HE"
+      }
+    ];
+
+    const container = document.getElementById("cardContainer");
+    const modal = document.getElementById("iframeModal");
+    const modalFrame = modal.querySelector("iframe");
+    const closeModal = document.getElementById("closeModal");
+
+    products.forEach(p => {
+      const card = document.createElement("div");
+      card.classList.add("card");
+      card.innerHTML = `
+        <div class="card-image"><img src="${p.img}" alt="${p.name}"></div>
+        <div class="card-info"><h3>${p.name}</h3><p>${p.info}</p></div>
+        <div class="card-actions">
+          <button class="btn info-btn">Get More Info</button>
+          <button class="btn visit-btn" onclick="window.open('${p.visit}', '_blank')">Visit</button>
+        </div>`;
+      card.querySelector(".info-btn").addEventListener("click", () => {
+        modalFrame.src = p.frameUrl;
+        modal.style.display = "flex";
+      });
+      container.appendChild(card);
+    });
+
+    closeModal.addEventListener("click", () => {
+      modal.style.display = "none";
+      modalFrame.src = "";
+    });
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll(".card").forEach(c => observer.observe(c));
+
+    const navbar = document.getElementById("navbar");
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 100) navbar.classList.add("scrolled");
+      else navbar.classList.remove("scrolled");
+    });
+
+    const menuToggle = document.getElementById("menuToggle");
+    const mobileMenu = document.getElementById("mobileMenu");
+    menuToggle.addEventListener("click", () => {
+      menuToggle.classList.toggle("active");
+      mobileMenu.classList.toggle("active");
+    });
+
+    mobileMenu.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => {
+        menuToggle.classList.remove("active");
+        mobileMenu.classList.remove("active");
+      });
+    });
+  </script>
+</body>
+</html>
